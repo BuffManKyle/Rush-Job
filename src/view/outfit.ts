@@ -1,12 +1,11 @@
-// Dress a character for a loadout: the mask (masks.glb on the Head bone), weapon in the right hand, gadgets on
-// the belt, vest on the chest. Used by the loadout screen (and the mask in game). Vests come from vests.glb (primitive boxes if it's missing).
+// Dress a character for a loadout: the mask (masks.glb on the Head bone), the weapon in the right hand and the
+// vest (skinned into char_player). Gadgets aren't worn: the loadout screen shows them on their cards instead.
+// Used by the loadout screen; the game uses wearMask / wearVest / holdInHand directly (view/gear.ts).
 import * as THREE from 'three';
-import { GADGETS, MASKS, WEAPONS, type Loadout } from '../data/loadout';
+import { MASKS, WEAPONS, type Loadout } from '../data/loadout';
 import type { CharInstance, Kit } from './kit';
 import { HAND } from './gear';
 
-/** Belt positions in character-root space (the root faces +Z, so the character's right hip is -X). */
-export const BELT: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(-0.24, 0.9, 0.06), new THREE.Vector3(0.24, 0.9, 0.06)];
 // player rig (chibi): hips 0.86 m, neck 1.30 m, so the chest centre is about 1.1 m
 export const CHEST = new THREE.Vector3(0, 1.1, 0.14);
 
@@ -181,41 +180,24 @@ function gearModel(kit: Kit | null, name: string): THREE.Object3D {
 /** Everything `dress` added, so it can be swapped out cleanly. */
 export interface Outfit {
   weapon: THREE.Object3D | null;
-  belt: (THREE.Object3D | null)[];
   vest: THREE.Object3D[];
 }
 
 export function undress(o: Outfit | null): void {
   if (!o) return;
   o.weapon?.removeFromParent();
-  o.belt.forEach((b) => b?.removeFromParent());
   // skinned vest meshes belong to the character: wearVest just toggles them; only a fallback box gets removed
   for (const v of o.vest) if (v.name === 'rj_worn_vest') v.removeFromParent();
 }
 
 export function dress(ch: CharInstance, kit: Kit | null, l: Loadout): Outfit {
   wearMask(ch, kit, l.mask);
-  const out: Outfit = { weapon: null, belt: [null, null], vest: [] };
+  const out: Outfit = { weapon: null, vest: [] };
 
   const w = gearModel(kit, WEAPONS[l.weapon].model);
   holdInHand(ch, w);
   out.weapon = w.parent ? w : null;
   setFist(ch, 'R', !!out.weapon);
-
-  l.gadgets.forEach((id, i) => {
-    if (!id) return;
-    const m = gearModel(kit, GADGETS[id].model);
-    // hang it off the belt: fit the piece into about 22 cm so a body bag and a noisemaker both read
-    const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-    const k = 0.22 / Math.max(0.05, size.x, size.y, size.z);
-    m.scale.setScalar(Math.min(1, k));
-    const holder = new THREE.Group();
-    holder.add(m);
-    holder.position.copy(BELT[i]);
-    holder.rotation.y = i === 0 ? -0.5 : 0.5;
-    ch.root.add(holder);
-    out.belt[i] = holder;
-  });
 
   out.vest = wearVest(ch, l.armor);
   return out;
