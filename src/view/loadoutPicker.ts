@@ -120,13 +120,14 @@ export function pickLoadout(title: string, kit: Kit | null, nextJob?: () => stri
     if (ch) {
       pivot.add(ch.root);
       for (const m of ch.meshes) m.castShadow = true;
-      // The idle clip looks around: the hips turn ~56° and the head ~57°, which puts the mask in profile.
-      // Here he stands square to the camera: idle with the hips, spine, neck and head held at rest
-      // (arms and legs still breathe).
+      // The idle clip looks around: the hips turn ~56° and the head ~57° (which puts the mask in profile),
+      // and the legs counter-rotate against the hips to keep the feet planted. Here he stands square to the
+      // camera with planted feet: only the arm chains keep the idle's motion; hips, legs, spine and head
+      // stay in the rig's rest stance. The whole body turns three-quarters through the turntable instead.
       const idle = ch.actions.get('idle')?.getClip();
-      const still = new Set(['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head']);
+      const moving = /Shoulder|Arm|ForeArm|Hand/;
       if (idle) {
-        const calm = new THREE.AnimationClip('locker_idle', idle.duration, idle.tracks.filter((t) => !(t.name.endsWith('.quaternion') && still.has(t.name.split('.')[0]))));
+        const calm = new THREE.AnimationClip('locker_idle', idle.duration, idle.tracks.filter((t) => moving.test(t.name.split('.')[0])));
         ch.mixer.clipAction(calm).play();
       } else play(ch, 'idle', 0);
     } else {
@@ -342,8 +343,8 @@ export function pickLoadout(title: string, kit: Kit | null, nextJob?: () => stri
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       idle += dt;
-      // left alone, drift back to the three-quarter pose
-      if (!dragging && idle > 3) yaw += (REST_YAW + Math.sin(now / 3000) * 0.06 - yaw) * Math.min(1, dt * 1.5);
+      // left alone, ease back to the three-quarter pose (no sway: it would slide the feet)
+      if (!dragging && idle > 3) yaw += (REST_YAW - yaw) * Math.min(1, dt * 1.5);
       pivot.rotation.y = yaw;
       ch?.mixer.update(dt);
       renderer.render(scene, cam);
