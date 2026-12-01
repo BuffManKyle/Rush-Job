@@ -30,6 +30,8 @@ TEX = 512
 
 
 NA, NZ = 16, 9          # angles around, rings up
+ARM_X = 0.22            # upper-arm-weighted faces further out than this are sleeve, not torso
+GAP = 0.07              # a further hit counts as the same garment (lapel over shirt) only this close
 
 
 def load_body():
@@ -46,8 +48,22 @@ def load_body():
     for ob in meshes:
         me, mw = ob.data, ob.matrix_world
         vs = [bm.verts.new(mw @ v.co) for v in me.vertices]
+        gname = {g.index: g.name for g in ob.vertex_groups}
+
+        cx = rig.matrix_world.translation.x
+
+        def arm(v):     # the dominant bone is an arm or hand: in the A-pose rest they hang beside the torso
+            if not v.groups:
+                return False
+            g = max(v.groups, key=lambda g: g.weight)
+            n = gname.get(g.group, "")
+            if "ForeArm" in n or "Hand" in n:
+                return True
+            # upper arm: keep the jacket's side panels near the armpit (weighted to it), drop the sleeve
+            return "Arm" in n and abs((mw @ v.co).x - cx) > ARM_X
+        arm_v = [arm(v) for v in me.vertices]
         for p in me.polygons:
-            if me.materials and me.materials[p.material_index].name.startswith("RJ_Char_player"):
+            if me.materials and me.materials[p.material_index].name.startswith("RJ_Char_player")                     and not any(arm_v[i] for i in p.vertices):
                 try:
                     bm.faces.new([vs[i] for i in p.vertices])
                 except ValueError:
@@ -58,9 +74,10 @@ def load_body():
 
 
 def torso_grid(tree, bones, push_fn):
-    """Rings around the torso from the belt line to under the collar. Radius = outermost body surface
-    (past the shirt and lapels), then smoothed outward so the vest drapes over the lapels instead of
-    following every fold, then pushed out by the vest's thickness."""
+    """Rings around the torso from the belt line to under the collar. Radius = the jacket's outer
+    surface: the last of a run of hits each within GAP of the one before (shirt, then lapel), so a ray
+    never jumps the gap to something else. Then smoothed outward a little so the vest drapes over the
+    lapels instead of following every fold, then pushed out by the vest's thickness."""
     hips, neck = bones["Hips"], bones["neck"]
     z0, z1 = hips.z - 0.04, neck.z - 0.06
     R, axes = [], []
@@ -75,7 +92,7 @@ def torso_grid(tree, bones, push_fn):
             d = Vector((math.sin(th), -math.cos(th), 0))
             r, q = None, o.copy()
             for _ in range(8):
-                hit = tree.ray_cast(q, d, 0.3)
+                hit = tree.ray_cast(q, d, 0.3 if r is None else GAP)
                 if not hit[0] or (hit[0] - o).length > 0.3:
                     break
                 r = (hit[0] - o).length
@@ -84,9 +101,8 @@ def torso_grid(tree, bones, push_fn):
             last = r
             row.append(r)
         R.append(row); axes.append(o)
-    # smooth outward: a local max over neighbours (covers lapels), then two passes of averaging
-    M = [[max(R[jj][(i + di) % NA] for jj in range(max(0, j - 1), min(NZ, j + 2)) for di in (-1, 0, 1))
-          for i in range(NA)] for j in range(NZ)]
+    # smooth outward: two passes of averaging that never go inside the body
+    M = [row[:] for row in R]
     for _ in range(2):
         M = [[max(R[j][i], (M[j][(i - 1) % NA] + 2 * M[j][i] + M[j][(i + 1) % NA]) / 4) for i in range(NA)]
              for j in range(NZ)]
@@ -168,11 +184,25 @@ def plate(th, t):
     return (a < 0.75 or a > math.pi - 0.75) and 0.2 < t < 0.85
 
 
+def fit(tree, bones, ob, key):
+    """Report the gap from the jacket to the vest shell in the chest band (1.00-1.20 m): for each shell
+    vertex there, the distance to the nearest body surface."""
+    ds, xs, ys = [], [], []
+    for v in ob.data.vertices:
+        if 1.0 <= v.co.z <= 1.2:
+            loc, n, i, d = tree.find_nearest(v.co)
+            ds.append(d); xs.append(v.co.x); ys.append(v.co.y)
+    if ds:
+        ds.sort()
+        print(f"RJ_FIT {key}: gap min {ds[0]*100:.1f} median {ds[len(ds)//2]*100:.1f} max {ds[-1]*100:.1f} cm; "
+              f"band {(max(xs)-min(xs))*100:.0f} x {(max(ys)-min(ys))*100:.0f} cm")
+
+
 def build():
     tree, char_meshes, bones = load_body()
     out = {}
     for key, fn in designs().items():
-        push = (lambda th, t: 0.012) if key == "light" else (lambda th, t: 0.04 if plate(th, t) else 0.025)
+        push = (lambda th, t: 0.012) if key == "light" else (lambda th, t: 0.035 if plate(th, t) else 0.02)
         rings, z0, z1 = torso_grid(tree, bones, push)
         bm = bmesh.new()
         uvl = bm.loops.layers.uv.new("UVMap")
@@ -206,7 +236,7 @@ def build():
                 d = Vector((0, -math.cos(ph), math.sin(ph)))
                 r, q = None, o.copy()
                 for _ in range(8):
-                    hit = tree.ray_cast(q, d, 0.25)
+                    hit = tree.ray_cast(q, d, 0.25 if r is None else GAP)
                     if not hit[0] or (hit[0] - o).length > 0.25:
                         break
                     r = (hit[0] - o).length
@@ -226,13 +256,13 @@ def build():
                     quad.reverse()
                 g.quad([tuple(q) for q in quad], mat)
 
-        w = 0.028 if key == "light" else 0.042
+        w = 0.025 if key == "light" else 0.035
         col = "Black" if key == "light" else "SteelDark"
         for sgn in (-1, 1):
-            x = ax.x + sgn * 0.14
-            strip(over_shoulder(x, 0.012 if key == "light" else 0.022), w, col)          # strap, front to back
+            x = ax.x + sgn * 0.12
+            strip(over_shoulder(x, 0.01 if key == "light" else 0.018), w, col)           # strap, front to back
             if key == "heavy":
-                strip(over_shoulder(x, 0.035, math.pi * 0.3, math.pi * 0.7, 4), 0.06, "SteelDark")  # shoulder pad
+                strip(over_shoulder(x, 0.028, math.pi * 0.3, math.pi * 0.7, 4), 0.045, "SteelDark")  # shoulder pad
         if key == "heavy":
             fr = lambda t: min(rings[min(NZ - 1, int(round(t * (NZ - 1))))], key=lambda q: abs(q[1]))[0]
             pz = fr(0.33)
@@ -257,6 +287,7 @@ def build():
         ob["rj_kind"] = "vest"
         ob["rj_armor"] = {"light": "light_vest", "heavy": "heavy_vest"}[key]
         out[key] = ob
+        fit(tree, bones, ob, key)
         print(f"RJ_VEST {key}: z {z0:.2f}-{z1:.2f} m, {sum(len(p.vertices) - 2 for p in ob.data.polygons)} tris")
     return out, char_meshes
 
