@@ -35,6 +35,7 @@ export class KitLevel {
   private doors = new Map<string, { group: THREE.Object3D; leaf: THREE.Object3D | null; cut: CutObject }>();
   private cases = new Map<string, { intact: THREE.Object3D; smashed: THREE.Object3D | null; tall: boolean }>();
   private safes = new Map<string, { door: THREE.Object3D | null; loot: THREE.Object3D | null }>();
+  private piles = new Map<string, THREE.Object3D | null>(); // bank loot: the part that vanishes once bagged
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private v = new THREE.Vector3();
@@ -59,7 +60,7 @@ export class KitLevel {
   }
 
   private isBuildingFloor(name: string): boolean {
-    return name === 'floor_showroom' || name === 'floor_back';
+    return ['floor_showroom', 'floor_back', 'floor_bank', 'floor_vault', 'floor_carpet', 'floor_marble'].includes(name);
   }
 
   /** A wall is exterior if it touches anything that isn't building floor or wall. */
@@ -171,8 +172,10 @@ export class KitLevel {
     for (const d of this.sim.grid.doors) {
       const rot = d.axis === 'x' ? 0 : HALF_PI;
       const ext = d.id === 'front_door' || d.id === 'back_door';
-      frames[ext ? 'doorway_full_ext' : 'doorway_full_int'].push({ x: d.cx, z: d.cy, rot, full: H, cur: H });
-      const kind = d.id === 'front_door' ? 'door_glass' : ['safe_room_door', 'closet_door', 'back_door'].includes(d.id) ? 'door_metal' : 'door_wood';
+      // a vault door brings its own steel doorway (bank.glb door_vault)
+      if (!(d.vault && this.kit.has('door_vault'))) frames[ext ? 'doorway_full_ext' : 'doorway_full_int'].push({ x: d.cx, z: d.cy, rot, full: H, cur: H });
+      const metal = ['safe_room_door', 'closet_door', 'back_door', 'deposit_door', 'server_door', 'security_door', 'loading_door'];
+      const kind = d.vault && this.kit.has('door_vault') ? 'door_vault' : d.id === 'front_door' ? 'door_glass' : metal.includes(d.id) ? 'door_metal' : 'door_wood';
       const g = this.kit.clone(kind);
       if (!g) continue;
       g.position.set(d.cx + 0.5, 0, d.cy + 0.5);
@@ -186,7 +189,7 @@ export class KitLevel {
 
     // shop sign over the front door, on the street side
     const front = this.sim.grid.doors.find((d) => d.id === 'front_door');
-    const sign = front ? this.kit.clone('sign_glint') : null;
+    const sign = front ? this.kit.clone(/bank/i.test(this.sim.level.title) ? 'sign_bank' : 'sign_glint') : null;
     if (front && sign) {
       sign.position.set(front.cx + 0.5, 0, front.cy + 0.5);
       this.scene.add(sign);
@@ -255,6 +258,15 @@ export class KitLevel {
         case 'van':
           this.place('van', cx, cz);
           break;
+        case 'loot_cash':
+        case 'loot_gold':
+        case 'loot_box':
+        case 'loot_drive': {
+          // bank loot (rj-street): against the north wall, so the piece's back (+Z) is never the open side
+          const o = this.place(p.type, cx, cz);
+          if (o) this.piles.set(p.id, o.getObjectByName(`${p.type}_loot`) ?? null);
+          break;
+        }
       }
     }
     const note = level.markers.find((m) => m.id === this.sim.shuffle.codeNote);
@@ -326,6 +338,10 @@ export class KitLevel {
       if (!v) continue;
       if (v.door) v.door.rotation.y += ((sf.open ? -HALF_PI * 1.1 : 0) - v.door.rotation.y) * k;
       if (v.loot) v.loot.visible = !sf.looted;
+    }
+    for (const pl of sim.piles) {
+      const v = this.piles.get(pl.id);
+      if (v) v.visible = !pl.looted;
     }
   }
 }

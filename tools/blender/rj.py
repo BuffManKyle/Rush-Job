@@ -50,6 +50,8 @@ PAL = {
     "plum": "#6b3f6f", "sage": "#5e8b6c", "slate_blue": "#4f6d8f", "terracotta": "#a8653f",
     "stucco": "#9d8f7c", "stucco_light": "#c8bba3", "brick_dark": "#5b3e35", "roof": "#4a4d57",
     "paint_white": "#e8e6df", "paint_yellow": "#e9d27a", "mustard": "#c99a2e", "window_lit": "#ffcf8a",
+    # bank (rj-street): the heist accent is green marble and brass (STYLE.md rule 8)
+    "marble_green": "#2f6652", "marble_green_dark": "#1d4337", "brass": "#b8904a", "velvet_green": "#24503f",
 }
 
 # Shared material list. tex=(su, sv) means "rj_tile.png x colour" at that UV scale per metre.
@@ -106,6 +108,11 @@ MATS = {
     "PaintYellow": dict(c="paint_yellow", r=0.8),    # centre line (pale, never amber hatch)
     "Mustard":   dict(c="mustard", r=0.6),           # hydrants
     "WindowLit": dict(c="window_lit", r=0.5, e=1.6), # lit shop and flat windows (emissive)
+    # bank (rj-street)
+    "MarbleGreen": dict(c="marble_green", r=0.25),
+    "MarbleGreenDark": dict(c="marble_green_dark", r=0.3),
+    "Brass":     dict(c="brass", r=0.35, m=0.35),
+    "VelvetGreen": dict(c="velvet_green", r=1.0),
     # light / signal (emissive). Red is ONLY RJ_Danger.
     "Sodium":    dict(c="sodium", r=0.5, e=4.0),
     "Screen":    dict(c="teal_light", r=0.3, e=2.0),

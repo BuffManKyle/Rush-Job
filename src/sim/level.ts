@@ -21,6 +21,8 @@ export interface DoorDef {
   locked: boolean;
   lockChance: number; // shuffle: chance this door starts locked (overrides `locked` when > 0)
   open: boolean;
+  /** A vault door (bank): opens only with the vault code or C4; never lockpicked, guards don't open it. */
+  vault: boolean;
   /** 'x' = door spans along x (walls left/right of it), so you pass through it moving along y. */
   axis: 'x' | 'y';
 }
@@ -198,7 +200,7 @@ export function loadTiled(json: string): Level {
           const cx = Math.floor(r.x + r.w / 2);
           const cy = Math.floor(r.y + r.h / 2);
           const axis = isWall(cx - 1, cy) || isWall(cx + 1, cy) ? 'x' : 'y';
-          level.doors.push({ id, cx, cy, axis, locked: bool(p.locked, false), lockChance: num(p.lockChance, 0), open: bool(p.open, false) });
+          level.doors.push({ id, cx, cy, axis, locked: bool(p.locked, false), lockChance: num(p.lockChance, 0), open: bool(p.open, false), vault: bool(p.vault, false) });
           break;
         }
         case 'restricted':

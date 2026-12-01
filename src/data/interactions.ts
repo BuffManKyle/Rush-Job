@@ -32,6 +32,12 @@ export const INTERACTIONS: Record<string, InteractionDef> = {
   safe_code: { id: 'safe_code', label: 'Enter safe code', time: 3, noise: 0, interrupt: ['release', 'move'] },
   safe_loot: { id: 'safe_loot', label: 'Bag the gold', time: 2, noise: 0, interrupt: ['release', 'move'], requiresMask: true },
   leave: { id: 'leave', label: 'Get in the van and go', time: 1, noise: 0, interrupt: ['release', 'move'] },
+  // bank (rj-street): vault door and loot shelves (src/sim/loot.ts LOOT_PILES)
+  vault_code: { id: 'vault_code', label: 'Enter the vault code', time: 4, noise: 0, interrupt: ['release', 'move'] },
+  bag_cash: { id: 'bag_cash', label: 'Bag the cash', time: 2, noise: 0, interrupt: ['release', 'move'], requiresMask: true },
+  bag_gold: { id: 'bag_gold', label: 'Bag the gold', time: 2.5, noise: 0, interrupt: ['release', 'move'], requiresMask: true },
+  bag_box: { id: 'bag_box', label: 'Pry open the deposit box', time: 3, noise: 0, interrupt: ['release', 'move'], requiresMask: true },
+  bag_drive: { id: 'bag_drive', label: 'Pull the server drive', time: 2, noise: 0, interrupt: ['release', 'move'], requiresMask: true },
   bag_loot: { id: 'bag_loot', label: 'Bag loot', time: 1.5, noise: 0, interrupt: ['release', 'move'], requiresMask: true },
   // gadgets (src/data/loadout.ts): offered only when the gadget is in a slot
   case_cut: { id: 'case_cut', label: 'Cut the glass (quiet)', time: T.gadgets.glassCutter.time, noise: 0, interrupt: ['release', 'move'], requiresMask: true },

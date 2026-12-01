@@ -122,7 +122,10 @@ body.aiming #app canvas { cursor: crosshair; }
 .locker canvas { position: absolute; inset: 0; display: block; cursor: grab; }
 .locker canvas:active { cursor: grabbing; }
 .locker-head { position: absolute; left: 32px; right: 32px; top: 22px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-.locker-head .job { color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+.locker-head .job { color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; font-weight: 700; background: #0d1424cc; border: 1px solid #ffffff33; border-radius: 6px; padding: 5px 10px; margin-bottom: 6px; font-family: inherit; pointer-events: auto; cursor: pointer; text-align: left; }
+.locker-head .job:hover { border-color: #ffffff88; }
+.locker-head .job[disabled] { cursor: default; border-color: transparent; background: none; padding: 0; }
+.locker-head .job .next { margin-left: 10px; opacity: 0.7; text-transform: none; letter-spacing: 0; }
 .locker-head h1 { margin: 2px 0 0; font: 900 34px/1 system-ui; letter-spacing: 0.04em; color: var(--ink); }
 .locker-head .cash { text-align: right; }
 .locker-head .cash .amt { font: 800 30px/1 ui-monospace, monospace; color: var(--yellow); text-shadow: 0 2px 8px #000; }

@@ -9,12 +9,12 @@
 // the player is on the far side of the road, the same way the cutaway sinks walls.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import glintTmj from '../../levels/glint.tmj?raw';
+import { JOBS } from '../data/jobs';
 import { T } from '../tuning';
 import type { Sim } from '../sim/sim';
 import type { Kit } from './kit';
 
-const SOURCES = [glintTmj];
+const SOURCES = JOBS.map((j) => j.tmj);
 
 interface TProp {
   name: string;

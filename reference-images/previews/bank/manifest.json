@@ -1,0 +1,661 @@
+{
+ "lib": "bank",
+ "glb": "assets/models/bank.glb",
+ "pieces": [
+  {
+   "name": "floor_bank",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 10,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.5,
+     0.0,
+     -0.5
+    ],
+    "max": [
+     0.5,
+     0.002,
+     0.5
+    ]
+   },
+   "note": "lobby floor: white marble slab, green diamonds where four slabs meet (tile name floor_bank)"
+  },
+  {
+   "name": "floor_vault",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 50,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.5,
+     0.0,
+     -0.5
+    ],
+    "max": [
+     0.5,
+     0.003,
+     0.5
+    ]
+   },
+   "note": "vault floor: dark steel plate with seams, 1 m (tile name floor_vault)"
+  },
+  {
+   "name": "sign_bank",
+   "kind": "prop",
+   "cells": [
+    9,
+    1
+   ],
+   "tris": 1540,
+   "children": [],
+   "bounds": {
+    "min": [
+     -4.45,
+     2.42,
+     0.14
+    ],
+    "max": [
+     4.45,
+     3.28,
+     0.255
+    ]
+   },
+   "note": "'THIRD MOST TRUSTED BANK' fascia, 9 m wide, on the front wall's south face above the door (pivot = door cell centre, sign at 2.45-3.25 m)"
+  },
+  {
+   "name": "bank_lantern",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 78,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.148,
+     0.0,
+     -0.148
+    ],
+    "max": [
+     0.148,
+     2.6,
+     0.148
+    ]
+   },
+   "note": "brass wall lantern on a short post, flanks the front door on the sidewalk (not solid)"
+  },
+  {
+   "name": "entry_mat",
+   "kind": "prop",
+   "cells": [
+    3,
+    2
+   ],
+   "tris": 20,
+   "children": [],
+   "bounds": {
+    "min": [
+     -1.45,
+     0.0,
+     -0.95
+    ],
+    "max": [
+     1.45,
+     0.012,
+     0.95
+    ]
+   },
+   "note": "green entrance mat with a brass edge, inside the front door (flat, walk over it)"
+  },
+  {
+   "name": "teller_window",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 176,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.52,
+     0.0,
+     -0.5
+    ],
+    "max": [
+     0.52,
+     2.1,
+     0.41
+    ]
+   },
+   "note": "one teller window: 1 m of marble counter with a brass-framed glass screen; customers on the south side. Place in a row (decor rects, cover)"
+  },
+  {
+   "name": "teller_window_bell",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 636,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.52,
+     0.0,
+     -0.5
+    ],
+    "max": [
+     0.52,
+     2.1,
+     0.41
+    ]
+   },
+   "note": "teller window with a brass bell and a little 'NEXT WINDOW' plaque (variety)"
+  },
+  {
+   "name": "teller_end",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 88,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.52,
+     0.0,
+     -0.5
+    ],
+    "max": [
+     0.52,
+     1.14,
+     0.41
+    ]
+   },
+   "note": "counter end without glass (next to the staff gate)"
+  },
+  {
+   "name": "bank_bench",
+   "kind": "prop",
+   "cells": [
+    2,
+    1
+   ],
+   "tris": 92,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.95,
+     0.0,
+     -0.28
+    ],
+    "max": [
+     0.95,
+     0.9,
+     0.24
+    ]
+   },
+   "note": "lobby bench: dark wood slats on brass legs, faces south"
+  },
+  {
+   "name": "check_desk",
+   "kind": "prop",
+   "cells": [
+    2,
+    1
+   ],
+   "tris": 152,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.95,
+     0.0,
+     -0.4
+    ],
+    "max": [
+     0.95,
+     1.13,
+     0.4
+    ]
+   },
+   "note": "standing island for deposit slips: marble top, brass pens on chains"
+  },
+  {
+   "name": "stanchion",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 142,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.148,
+     0.0,
+     -0.148
+    ],
+    "max": [
+     1.0,
+     1.02,
+     0.148
+    ]
+   },
+   "note": "brass queue post with a green velvet rope to the next post 1 m east (+X); a point, not solid"
+  },
+  {
+   "name": "stanchion_end",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 70,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.148,
+     0.0,
+     -0.148
+    ],
+    "max": [
+     0.148,
+     1.02,
+     0.148
+    ]
+   },
+   "note": "the last brass post of a queue line (no rope)"
+  },
+  {
+   "name": "queue_sign",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 726,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.26,
+     0.0,
+     -0.148
+    ],
+    "max": [
+     0.26,
+     1.56,
+     0.148
+    ]
+   },
+   "note": "'PLEASE WAIT HERE' sign on a brass stand (a point)"
+  },
+  {
+   "name": "rug_bank",
+   "kind": "prop",
+   "cells": [
+    4,
+    3
+   ],
+   "tris": 32,
+   "children": [],
+   "bounds": {
+    "min": [
+     -2.0,
+     0.0,
+     -1.5
+    ],
+    "max": [
+     2.0,
+     0.012,
+     1.5
+    ]
+   },
+   "note": "lobby rug: green velvet with a brass border (flat, walk over it)"
+  },
+  {
+   "name": "floor_seal",
+   "kind": "prop",
+   "cells": [
+    3,
+    3
+   ],
+   "tris": 602,
+   "children": [],
+   "bounds": {
+    "min": [
+     -1.289,
+     0.0,
+     -1.289
+    ],
+    "max": [
+     1.289,
+     0.016,
+     1.289
+    ]
+   },
+   "note": "brass bank seal set into the lobby floor, '3RD' (flat)"
+  },
+  {
+   "name": "atm",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 318,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.42,
+     0.0,
+     -0.45
+    ],
+    "max": [
+     0.42,
+     2.0,
+     0.36
+    ]
+   },
+   "note": "ATM in a green marble surround, back against a wall, screen facing south"
+  },
+  {
+   "name": "brass_lamp",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 70,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.222,
+     0.0,
+     -0.222
+    ],
+    "max": [
+     0.222,
+     1.7,
+     0.222
+    ]
+   },
+   "note": "brass standing lamp with a warm shade (desks, lobby corners; a point)"
+  },
+  {
+   "name": "wall_clock",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 132,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.294,
+     1.906,
+     -0.2
+    ],
+    "max": [
+     0.294,
+     2.494,
+     0.075
+    ]
+   },
+   "note": "brass wall clock on a short bracket, mounted high; back to a wall (a point)"
+  },
+  {
+   "name": "door_vault",
+   "kind": "door",
+   "cells": [
+    3,
+    1
+   ],
+   "tris": 470,
+   "children": [
+    "door_vault_leaf"
+   ],
+   "bounds": {
+    "min": [
+     -1.45,
+     0.0,
+     -0.5
+    ],
+    "max": [
+     2.087,
+     3.0,
+     0.833
+    ]
+   },
+   "note": "vault door for a 1-cell doorway in an east-west wall: round steel door, 2.1 m, in a frame on the wall's south face; child 'door_vault_leaf' hinges at x=-1.05 (rotate about Y to open, like the kit doors)"
+  },
+  {
+   "name": "vault_shelf",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 260,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.48,
+     0.0,
+     -0.45
+    ],
+    "max": [
+     0.48,
+     2.0,
+     0.05
+    ]
+   },
+   "note": "steel vault shelving, 2 m, with banded cash boxes; back against a wall (decor, solid)"
+  },
+  {
+   "name": "loot_cash",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 628,
+   "children": [
+    "loot_cash_loot"
+   ],
+   "bounds": {
+    "min": [
+     -0.42,
+     0.0,
+     -0.42
+    ],
+    "max": [
+     0.42,
+     0.54,
+     0.42
+    ]
+   },
+   "note": "cash on a steel pallet cart (prop type loot_cash: a medium bag); child 'loot_cash_loot' is the cash (hidden once bagged)"
+  },
+  {
+   "name": "loot_gold",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 304,
+   "children": [
+    "loot_gold_loot"
+   ],
+   "bounds": {
+    "min": [
+     -0.42,
+     0.0,
+     -0.36
+    ],
+    "max": [
+     0.42,
+     0.95,
+     0.36
+    ]
+   },
+   "note": "gold bars stacked on a steel cart (prop type loot_gold: a heavy bag); child 'loot_gold_loot' is the gold"
+  },
+  {
+   "name": "deposit_wall",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 406,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.5,
+     0.0,
+     -0.45
+    ],
+    "max": [
+     0.5,
+     2.2,
+     0.03
+    ]
+   },
+   "note": "a 1 m bay of safe-deposit boxes, 2.2 m tall, back against a wall (decor, solid)"
+  },
+  {
+   "name": "loot_box",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 410,
+   "children": [
+    "loot_box_loot"
+   ],
+   "bounds": {
+    "min": [
+     -0.5,
+     0.0,
+     -0.45
+    ],
+    "max": [
+     0.5,
+     2.2,
+     0.06
+    ]
+   },
+   "note": "a deposit-box bay with one marked box worth taking (prop type loot_box: light); child 'loot_box_loot' is that box's door and contents (hidden once bagged, leaving the empty slot)"
+  },
+  {
+   "name": "server_rack",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 236,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.32,
+     0.0,
+     -0.4
+    ],
+    "max": [
+     0.32,
+     2.0,
+     0.335
+    ]
+   },
+   "note": "server rack, 2 m, blinking LEDs, back against a wall (decor, solid)"
+  },
+  {
+   "name": "loot_drive",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 236,
+   "children": [
+    "loot_drive_loot"
+   ],
+   "bounds": {
+    "min": [
+     -0.32,
+     0.0,
+     -0.4
+    ],
+    "max": [
+     0.32,
+     2.0,
+     0.365
+    ]
+   },
+   "note": "server rack with the drive you came for (prop type loot_drive: light); child 'loot_drive_loot' is the glowing drive caddy"
+  },
+  {
+   "name": "cash_trolley",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 124,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.42,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     0.42,
+     1.0,
+     0.3
+    ]
+   },
+   "note": "cash-in-transit trolley with grey sacks (loading bay decor, solid, cover)"
+  },
+  {
+   "name": "bank_partition",
+   "kind": "prop",
+   "cells": [
+    1,
+    1
+   ],
+   "tris": 34,
+   "children": [],
+   "bounds": {
+    "min": [
+     -0.52,
+     0.0,
+     -0.15
+    ],
+    "max": [
+     0.52,
+     1.08,
+     0.15
+    ]
+   },
+   "note": "low marble half-wall with a brass rail, 1 m (loan-desk area divider; decor, solid, cover)"
+  }
+ ],
+ "bytes": 244868
+}

@@ -42,7 +42,7 @@ interface Option {
 const money = (n: number) => `$${n.toLocaleString()}`;
 
 /** Show the locker; resolves with the chosen loadout when the player starts the job. */
-export function pickLoadout(title: string, kit: Kit | null): Promise<Loadout> {
+export function pickLoadout(title: string, kit: Kit | null, nextJob?: () => string): Promise<Loadout> {
   return new Promise((resolve) => {
     let cur = savedLoadout();
     const progress = loadProgress();
@@ -134,7 +134,7 @@ export function pickLoadout(title: string, kit: Kit | null): Promise<Loadout> {
     root.insertAdjacentHTML(
       'beforeend',
       `<div class="locker-head">
-         <div><div class="job">${title}</div><h1>Kit up</h1></div>
+         <div><button class="job"${nextJob ? '' : ' disabled'} title="Next job (Tab)">${title}${nextJob ? ' <span class="next">▸ next job <kbd>Tab</kbd></span>' : ''}</button><h1>Kit up</h1></div>
          <div class="cash"><div class="amt">${money(progress.cash)}</div><div class="dim">${progress.jobs} job${progress.jobs === 1 ? '' : 's'} banked${UNLOCK_ALL ? ' · shop closed: everything unlocked for testing' : ''}</div></div>
        </div>
        <svg class="locker-lines"></svg>
@@ -339,6 +339,10 @@ export function pickLoadout(title: string, kit: Kit | null): Promise<Loadout> {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Enter' || e.code === 'NumpadEnter') go();
+      else if (e.code === 'Tab' && nextJob) {
+        e.preventDefault();
+        cycleJob();
+      }
       else if (e.code === 'Escape' && open) closePop();
     };
     const go = () => {
@@ -353,6 +357,14 @@ export function pickLoadout(title: string, kit: Kit | null): Promise<Loadout> {
       resolve(l);
     };
     root.querySelector('.go')!.addEventListener('click', go);
+    // job board (rj-street): the job name cycles through src/data/jobs.ts
+    const jobEl = root.querySelector('.locker-head .job') as HTMLButtonElement;
+    const cycleJob = () => {
+      if (!nextJob) return;
+      const t = nextJob();
+      jobEl.firstChild!.textContent = t;
+    };
+    jobEl.addEventListener('click', cycleJob);
     window.addEventListener('keydown', onKey);
   });
 }

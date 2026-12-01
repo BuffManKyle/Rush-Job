@@ -74,6 +74,9 @@ Values are sRGB hex. Swatches are the names used in `rj.py`.
 | | `paint_white` / `paint_yellow` | `#e8e6df` / `#e9d27a` | Road paint; the centre line is pale yellow, never amber |
 | | `mustard` | `#c99a2e` | Fire hydrants (never red) |
 | | `window_lit` | `#ffcf8a` | **Emissive** 1.6: lit shop and flat windows |
+| Bank | `marble_green` / `marble_green_dark` | `#2f6652` / `#1d4337` | Bank accent: counters, floor diamonds, sign |
+| | `brass` | `#b8904a` | Bank metal trim (metalness 0.35) |
+| | `velvet_green` | `#24503f` | Queue ropes, rugs, entrance mat |
 | Cast (stand-ins) | `skin` | `#c99a78` | |
 | | `suit` | `#2b2b30` | Player suit |
 | | `uniform` | `#2f4470` | Guard uniform |

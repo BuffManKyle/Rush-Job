@@ -1,6 +1,5 @@
 // Boot + fixed-step loop. The sim ticks at 30 Hz; the view interpolates between ticks and only reads.
 import * as THREE from 'three';
-import glintTmj from '../levels/glint.tmj?raw';
 import { T } from './tuning';
 import { Input } from './input';
 import { loadTiled } from './sim/level';
@@ -21,10 +20,19 @@ import { pickLoadout, savedLoadout } from './view/loadoutPicker';
 import { cleanLoadout, type Loadout } from './data/loadout';
 import { AudioEngine } from './audio/engine';
 import { AudioDirector } from './audio/director';
+import { JOBS, rememberJob, startingJob } from './data/jobs';
 
 const app = document.getElementById('app')!;
 const hudEl = document.getElementById('hud')!;
-const level = loadTiled(glintTmj);
+let job = startingJob(); // the job board (src/data/jobs.ts): ?job=bank, or cycle it on the loadout screen
+let level = loadTiled(job.tmj);
+/** Loadout screen: click the job name (or Tab) for the next heist. Returns the new title. */
+function nextJob(): string {
+  job = JOBS[(JOBS.indexOf(job) + 1) % JOBS.length];
+  level = loadTiled(job.tmj);
+  rememberJob(job);
+  return level.title;
+}
 const input = new Input(app);
 const audio = new AudioDirector(new AudioEngine()); // reads the sim; never writes it (src/audio/)
 
@@ -47,7 +55,7 @@ function kitUp(seed: number): void {
   if (picking) return;
   picking = true;
   audio.board();
-  pickLoadout(level.title, kit).then((l) => {
+  pickLoadout(level.title, kit, nextJob).then((l) => {
     picking = false;
     loadout = l;
     start(seed);
@@ -218,6 +226,6 @@ const params = new URLSearchParams(location.search);
   if (params.has('nopick')) go(loadout);
   else {
     audio.board();
-    pickLoadout(level.title, kit).then(go);
+    pickLoadout(level.title, kit, nextJob).then(go);
   }
 });

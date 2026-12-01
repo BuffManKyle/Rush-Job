@@ -27,6 +27,24 @@ export interface SafeState {
   looted: boolean;
 }
 
+/** Loose loot you bag straight off a shelf (bank vault, deposit boxes, the server drive). */
+export interface PileState {
+  id: string;
+  type: string;
+  x: number;
+  y: number;
+  value: number;
+  looted: boolean;
+}
+
+/** Prop type -> bag weight, the hold-E verb (src/data/interactions.ts) and the message wording. */
+export const LOOT_PILES: Record<string, { weight: BagWeight; verb: string; contents: string; name: string; hint: string }> = {
+  loot_cash: { weight: 'medium', verb: 'bag_cash', contents: 'cash', name: 'Cash', hint: 'Medium bag: no sprinting.' },
+  loot_gold: { weight: 'heavy', verb: 'bag_gold', contents: 'gold', name: 'Gold', hint: 'Heavy bag: slow, no sprinting.' },
+  loot_box: { weight: 'light', verb: 'bag_box', contents: 'jewelry', name: 'Deposit box', hint: 'Light: it shares a bag with other small stuff.' },
+  loot_drive: { weight: 'light', verb: 'bag_drive', contents: 'drive', name: 'Server drive', hint: 'Blackmail is a growth industry.' },
+};
+
 let bagSeq = 0;
 
 export function inVanZone(sim: Sim, p: Vec2): boolean {

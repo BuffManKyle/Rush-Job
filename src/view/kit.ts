@@ -11,6 +11,7 @@ import gearUrl from '../../assets/models/gear.glb?url';
 import masksUrl from '../../assets/models/masks.glb?url';
 import vestsUrl from '../../assets/models/vests.glb?url';
 import streetUrl from '../../assets/models/street.glb?url';
+import bankUrl from '../../assets/models/bank.glb?url';
 import playerUrl from '../../assets/models/char_player.glb?url';
 import guardUrl from '../../assets/models/char_guard.glb?url';
 import civilianUrl from '../../assets/models/char_civilian.glb?url';
@@ -36,6 +37,12 @@ const CAST: Record<string, string> = {
   ped_2: 'civ_ped_courier',
   ped_3: 'civ_ped_oldman',
   ped_4: 'civ_ped_woman',
+  // Third Most Trusted Bank (clerk, manager, customer_1-4 and ped_1-4 reuse the names above)
+  teller_2: 'civ_cust_coat',
+  teller_3: 'civ_cust_young',
+  loan_officer: 'civ_cust_suit',
+  customer_5: 'civ_ped_oldman',
+  customer_6: 'civ_ped_woman',
 };
 
 export interface CharInstance {
@@ -192,7 +199,14 @@ export class Kit {
       const m = o as THREE.Mesh;
       if (m.isMesh) {
         m.castShadow = true;
-        m.frustumCulled = false; // skinned bounds don't follow the animation
+        const sk = m as THREE.SkinnedMesh;
+        if (sk.isSkinnedMesh) {
+          // cull off-screen figures (the bank has ~20): the bind-pose sphere, padded so any clip's
+          // reach (arms up, crouch, cower) stays inside it. Characters never root-move, so it holds.
+          if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+          sk.boundingSphere = m.geometry.boundingSphere!.clone();
+          sk.boundingSphere.radius *= 1.5;
+        } else m.frustumCulled = false; // rigid pieces on bones: bounds don't follow the animation
         meshes.push(m);
       }
     });
@@ -212,7 +226,7 @@ export async function loadKit(onProgress?: (done: number, total: number) => void
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const kit = new Kit();
-  const libs = [kitUrl, propsUrl, glintUrl, gearUrl, masksUrl, vestsUrl, streetUrl];
+  const libs = [kitUrl, propsUrl, glintUrl, gearUrl, masksUrl, vestsUrl, streetUrl, bankUrl];
   const chars: [CharKind, string][] = [
     ['player', playerUrl],
     ['guard', guardUrl],

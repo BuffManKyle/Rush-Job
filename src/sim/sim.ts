@@ -8,7 +8,7 @@ import { Grid, type DoorState } from './grid';
 import { guardSpotted, hearNoise, makeGuard, setState, updateGuard } from './guard';
 import { cameraSpotted, camerasBlind, updateCamera } from './cameras';
 import { civilianSpotted, updateCivilian } from './civilian';
-import { bagLoot, canBag, noteInteractable, pickUp, safeInteractable, throwBag, updateBags, vanInteractable, type Bag, type SafeState } from './loot';
+import { bagLoot, canBag, LOOT_PILES, noteInteractable, pickUp, safeInteractable, throwBag, updateBags, vanInteractable, type Bag, type PileState, type SafeState } from './loot';
 import { updateEnemyFire, updatePlayerWeapon, updateShots } from './combat';
 import { startHeat, updateHeat, type Cop, type HeatState } from './police';
 import { answeredPager, bodyBag, checkBodies, civilianInteractable, guardInteractable, isDown, takeDown, updateDowned, zipTie } from './takedown';
@@ -61,6 +61,7 @@ export class Sim {
   secured = 0;
   readonly bags: Bag[] = [];
   readonly safes: SafeState[] = [];
+  readonly piles: PileState[] = []; // bank loot shelves (loot.ts LOOT_PILES)
   knowsCode = false;
   readonly cops: Cop[] = [];
   shots: { x1: number; y1: number; x2: number; y2: number; age: number; by: string }[] = [];
@@ -95,7 +96,7 @@ export class Sim {
     for (const d of level.doors) {
       const locked = d.lockChance > 0 ? shuf.chance(d.lockChance) : d.locked;
       if (locked) lockedDoors.push(d.id);
-      this.grid.addDoor({ id: d.id, cx: d.cx, cy: d.cy, axis: d.axis, open: d.open && !locked, locked, swing: d.open && !locked ? 1 : 0, openedByGuard: false, closeTimer: 0 });
+      this.grid.addDoor({ id: d.id, cx: d.cx, cy: d.cy, axis: d.axis, open: d.open && !locked, locked, swing: d.open && !locked ? 1 : 0, openedByGuard: false, closeTimer: 0, vault: d.vault });
     }
 
     // Guards: one per distinct route `guard` value, route option picked by the shuffle
@@ -249,6 +250,23 @@ export class Sim {
         },
       });
     }
+    // Loose loot (bank, rj-street): props of type loot_cash / loot_gold / loot_box / loot_drive.
+    // Masked only; one bag each, weight by kind (LOOT_PILES in loot.ts).
+    for (const p of level.props.filter((q) => q.type in LOOT_PILES)) {
+      const pile: PileState = { id: p.id, type: p.type, x: p.x + p.w / 2, y: p.y + p.h / 2, value: p.value, looted: false };
+      this.piles.push(pile);
+      const k = LOOT_PILES[p.type];
+      this.interactables.push({
+        id: pile.id,
+        x: pile.x,
+        y: pile.y,
+        offer: () => {
+          if (pile.looted) return null;
+          if (!this.player.masked) return '!Mask up first (hold G)';
+          return canBag(this, k.weight) ?? k.verb;
+        },
+      });
+    }
   }
 
   get observers(): Observer[] {
@@ -271,6 +289,7 @@ export class Sim {
       y: d.cy + 0.5,
       offer: () => {
         if (d.open) return this.cellOccupied(d.cx, d.cy) ? null : 'door_close';
+        if (d.locked && d.vault) return this.knowsCode ? 'vault_code' : "!Vault door. Somebody here wrote the code down (or bring C4).";
         if (d.locked) return 'lockpick';
         return 'door_open';
       },
@@ -622,9 +641,29 @@ export class Sim {
         break;
       case 'read_note':
         this.knowsCode = true;
-        this.events.emit({ type: 'message', text: `Safe code: ${this.shuffle.safeCode}`, tone: 'info' });
+        this.events.emit({ type: 'message', text: `${this.grid.doors.some((d) => d.vault) ? 'Vault' : 'Safe'} code: ${this.shuffle.safeCode}`, tone: 'info' });
         this.events.emit({ type: 'bark', who: 'accountant', line: 'accountant.note.01' });
         break;
+      case 'vault_code':
+        if (door) {
+          door.locked = false;
+          this.setDoor(door, true);
+          this.events.emit({ type: 'message', text: 'Vault open. Cash is a medium bag, gold is heavy.', tone: 'info' });
+        }
+        break;
+      case 'bag_cash':
+      case 'bag_gold':
+      case 'bag_box':
+      case 'bag_drive': {
+        const pile = this.piles.find((q) => q.id === targetId);
+        if (pile && !pile.looted) {
+          const k = LOOT_PILES[pile.type];
+          pile.looted = true;
+          bagLoot(this, k.weight, pile.value, k.contents);
+          this.events.emit({ type: 'message', text: `${k.name}: $${pile.value.toLocaleString()}. ${k.hint}`, tone: 'info' });
+        }
+        break;
+      }
       case 'safe_code': {
         const sf = this.safes.find((q) => q.id === targetId);
         if (sf) sf.open = true;
@@ -661,6 +700,7 @@ export class Sim {
         // guards open doors in front of them (they have keys)
         for (const g of this.walkers()) {
           if (!g.path.length && !(g.kind === 'guard' && g.state === 'alert')) continue;
+          if (d.vault && d.locked) continue; // nobody walks into the vault without the code
           if (Math.hypot(g.pos.x - cx, g.pos.y - cy) < 1.05) this.setDoor(d, true, true);
         }
       } else if (d.openedByGuard) {

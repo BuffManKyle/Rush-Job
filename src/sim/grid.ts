@@ -19,6 +19,8 @@ export interface DoorState {
   swing: number;
   openedByGuard: boolean;
   closeTimer: number;
+  /** Bank vault door: code or C4 only (sim.ts doorInteractable). */
+  vault?: boolean;
 }
 
 export class Grid {
