@@ -782,7 +782,7 @@
    "source": "generate",
    "search_terms": null,
    "prompt": "Two separate tiny soft clicks of an in-ear earpiece switching on, very subtle, faint hiss, silence between, dry",
-   "when": "before the Accountant speaks mid-job (she's in your ear, not on a radio). Very soft.",
+   "when": "before the Accountant speaks mid-job (he's in your ear, not on a radio). Very soft.",
    "model_id": "eleven_text_to_sound_v2"
   },
   {
@@ -2244,7 +2244,7 @@
    "source": "generate",
    "search_terms": null,
    "prompt": "A small van's horn held for one second, then two quick taps, impatient but not harsh, warm medium-low pitch, not nasal, outdoors in an alley",
-   "when": "Heat 4 starts (Dot is about to leave) and 10 s before she does.",
+   "when": "Heat 4 starts (Dot is about to leave) and 10 s before he does.",
    "model_id": "eleven_text_to_sound_v2"
   },
   {
@@ -2325,22 +2325,6 @@
    "search_terms": null,
    "prompt": "An old van screeching around a corner and skidding to a stop, tires squeal, engine idles rough",
    "when": "Dot pulls up under fire on a loud escape (*planned*) and in the intro.",
-   "model_id": "eleven_text_to_sound_v2"
-  },
-  {
-   "id": "sfx.dot.snack",
-   "kind": "sfx",
-   "group": "6. The van and Dot's honk",
-   "priority": "P1",
-   "target": "sfx/dot_snack_01..03.ogg",
-   "seconds": 3.0,
-   "loop": false,
-   "takes": 1,
-   "slice": 3,
-   "source": "generate",
-   "search_terms": null,
-   "prompt": "Three separate short sounds of someone rummaging in a crinkly chip bag and crunching a chip, close, dry, silence between each",
-   "when": "under some of Dot's radio lines and when you're near the van (she's always snacking). Character, not information: quiet.",
    "model_id": "eleven_text_to_sound_v2"
   },
   {

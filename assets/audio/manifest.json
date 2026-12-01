@@ -1035,18 +1035,6 @@
   ],
   "why": "unflagged takes"
  },
- "sfx.dot.snack": {
-  "files": [
-   "sfx/dot_snack_01.ogg",
-   "sfx/dot_snack_02.ogg",
-   "sfx/dot_snack_03.ogg"
-  ],
-  "loop": false,
-  "takes": [
-   "t01"
-  ],
-  "why": "unflagged takes"
- },
  "sfx.drill.done": {
   "files": [
    "sfx/drill_done.ogg"
