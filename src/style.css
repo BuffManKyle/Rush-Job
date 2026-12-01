@@ -131,7 +131,7 @@ body.aiming #app canvas { cursor: crosshair; }
 .locker-head .cash .amt { font: 800 30px/1 ui-monospace, monospace; color: var(--yellow); text-shadow: 0 2px 8px #000; }
 .locker-head .cash .dim { font-size: 12px; margin-top: 4px; }
 /* card column: one card per slot, each with a rendered picture of its item; click to pick from tiles */
-.locker-col { position: absolute; right: max(24px, 4vw); top: 96px; bottom: 84px; width: min(440px, 40vw); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.locker-col { position: absolute; right: max(16px, 3vw); top: 96px; bottom: 84px; width: clamp(250px, 40vw, 440px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
 .locker-col .card { border-radius: 6px; border: 1px solid rgba(232, 226, 208, 0.14); background: rgba(8, 12, 24, 0.78); backdrop-filter: blur(3px); }
 .locker-col .card.open { border-color: var(--teal); background: rgba(10, 20, 34, 0.92); }
 .locker-col .head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; font: inherit; color: var(--ink); text-align: left; background: none; border: 0; cursor: pointer; }
@@ -141,7 +141,7 @@ body.aiming #app canvas { cursor: crosshair; }
 .locker-col .txt { flex: 1; min-width: 0; }
 .locker-col .lbl { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
 .locker-col .key { font-size: 13px; min-width: 1.7em; color: var(--navy); background: var(--teal); border-color: var(--teal); }
-.locker-col .val { font-weight: 800; font-size: 17px; margin-top: 2px; }
+.locker-col .val { font-weight: 800; font-size: 17px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .locker-col .line { font-size: 12px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .locker-col .chev { color: var(--dim); font-size: 12px; }
 .locker-col .drawer { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 2px 10px 8px; }
@@ -157,7 +157,21 @@ body.aiming #app canvas { cursor: crosshair; }
 .locker-foot { position: absolute; left: 32px; right: 32px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .locker-foot .go { font: 800 18px system-ui; letter-spacing: 0.04em; padding: 12px 26px; border-radius: 4px; border: 1px solid var(--teal); background: rgba(47, 208, 192, 0.22); color: var(--ink); cursor: pointer; }
 .locker-foot .go:hover { background: rgba(47, 208, 192, 0.38); }
-@media (max-width: 900px), (max-aspect-ratio: 23/20) {
+/* small landscape windows: keep the column beside the character, just compact */
+@media (max-width: 1100px) and (min-aspect-ratio: 23/20), (max-height: 680px) and (min-aspect-ratio: 23/20) {
+  .locker-col { top: 88px; bottom: 76px; width: clamp(250px, 44vw, 380px); gap: 6px; }
+  .locker-col .pic { width: 48px; height: 48px; }
+  .locker-col .head { padding: 6px 10px 6px 6px; gap: 10px; }
+  .locker-col .val { font-size: 15px; }
+  .locker-col .tile .pic { width: 56px; height: 56px; }
+  .locker-col .drawer { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+  .locker-head h1 { font-size: 28px; }
+  .locker-head .cash .dim { max-width: 40vw; }
+  .locker-foot { justify-content: flex-end; }
+  .locker-foot .dim { display: none; }
+}
+/* portrait: the cards become a sheet under the character */
+@media (max-aspect-ratio: 23/20) {
   .locker-col { left: 16px; right: 16px; width: auto; top: auto; bottom: 76px; max-height: 46vh; }
   .locker-col .line { display: none; }
 }
