@@ -120,21 +120,33 @@ export function pickLoadout(title: string, kit: Kit | null, nextJob?: () => stri
     if (ch) {
       pivot.add(ch.root);
       for (const m of ch.meshes) m.castShadow = true;
-      // The idle clip looks around: the hips turn ~56° and the head ~57° (which puts the mask in profile),
-      // and the legs counter-rotate against the hips to keep the feet planted. Here he stands square to the
-      // camera with planted feet: only the arm chains keep the idle's motion; hips, legs, spine and head
-      // stay in the rig's rest stance. The whole body turns three-quarters through the turntable instead.
+      // The idle clip looks around (hips ~56°, head ~57°, legs counter-rotating, arms swinging), which reads
+      // as a dance on a still screen. Here he just stands: hips, legs, spine and head in the rig's rest
+      // stance, arms held in the idle's relaxed first frame, and only a slow breath in the chest (below).
+      // The whole body turns three-quarters through the turntable instead.
       const idle = ch.actions.get('idle')?.getClip();
-      const moving = /Shoulder|Arm|ForeArm|Hand/;
+      const arms = /Shoulder|Arm|ForeArm|Hand/;
       if (idle) {
-        const calm = new THREE.AnimationClip('locker_idle', idle.duration, idle.tracks.filter((t) => moving.test(t.name.split('.')[0])));
-        ch.mixer.clipAction(calm).play();
+        const held = idle.tracks
+          .filter((t) => arms.test(t.name.split('.')[0]))
+          .map((t) => {
+            const n = t.getValueSize();
+            const v = Array.from(t.values.slice(0, n));
+            const T = t.constructor as new (name: string, times: number[], values: number[]) => THREE.KeyframeTrack;
+            return new T(t.name, [0, idle.duration], [...v, ...v]);
+          });
+        ch.mixer.clipAction(new THREE.AnimationClip('locker_stand', idle.duration, held)).play();
       } else play(ch, 'idle', 0);
     } else {
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.1, 6, 16), new THREE.MeshStandardMaterial({ color: 0x2b2d36 }));
       body.position.y = 0.85;
       pivot.add(body);
     }
+    // breathing: a slow, small lean of the upper spine (about 1.2° each way over ~4 s)
+    const chest = ch?.root.getObjectByName('Spine01') ?? null;
+    const chestRest = chest?.quaternion.clone() ?? null;
+    const breath = new THREE.Quaternion();
+    const breathAxis = new THREE.Vector3(1, 0, 0);
     let outfit: Outfit | null = null;
     const redress = (l: Loadout) => {
       if (!ch) return;
@@ -347,6 +359,7 @@ export function pickLoadout(title: string, kit: Kit | null, nextJob?: () => stri
       if (!dragging && idle > 3) yaw += (REST_YAW - yaw) * Math.min(1, dt * 1.5);
       pivot.rotation.y = yaw;
       ch?.mixer.update(dt);
+      if (chest && chestRest) chest.quaternion.copy(chestRest).multiply(breath.setFromAxisAngle(breathAxis, Math.sin(now / 650) * 0.021));
       renderer.render(scene, cam);
     };
     raf = requestAnimationFrame(loop);
