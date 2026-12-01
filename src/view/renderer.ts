@@ -442,6 +442,7 @@ export class WorldView {
       const run = p.moving && speed > (T.player.walkSpeed + T.player.sprintSpeed) / 2;
       let clip = 'idle';
       if (sim.interaction) clip = 'interact';
+      else if (p.masked && p.fireCd > 0 && T.weapons[this.sim.loadout.weapon]?.melee) clip = 'interact'; // baton swing
       else if (p.aiming && !p.moving) clip = 'aim_shoot';
       else if (p.masked && p.fireCd > 0 && !p.moving && p.bagCount < 2) clip = 'aim_shoot';
       else if (p.crouch) clip = p.moving ? 'crouch_walk' : 'crouch_idle';
