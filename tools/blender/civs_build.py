@@ -19,6 +19,7 @@ import atlas
 
 CAST = ["clerk", "manager", "cust_elder", "cust_young", "cust_coat", "cust_suit",
         "ped_teen", "ped_courier", "ped_oldman", "ped_woman"]
+DECIMATE = float(os.environ.get("RJ_CIV_DECIMATE", "0.5"))   # 1.0 = keep Meshy's ~6k triangles
 CLIPS = {"idle": "idle_animation_glb_url", "walk": "rig_walking_armature_glb_url",
          "run": "rig_running_armature_glb_url", "ziptied": "ziptied_animation_glb_url"}
 
@@ -88,6 +89,18 @@ for name in CAST:
         continue
     rig, mesh, names, tris, path = mb.build(name, CLIPS, prefix="civ", max_tex=None)
     add_clip(rig, cower(rig), "cower")
+    # half the triangles (~3k): the bank puts 15 civilians on screen at once, seen from 13-26 m up.
+    # Collapse decimation keeps the skin weights; done before the re-bake so the atlas fits the result.
+    if DECIMATE < 1.0:
+        bpy.ops.object.select_all(action='DESELECT')
+        mesh.select_set(True)
+        bpy.context.view_layer.objects.active = mesh
+        dm = mesh.modifiers.new("rj_decimate", 'DECIMATE')
+        dm.ratio = DECIMATE
+        dm.use_collapse_triangulate = True
+        bpy.ops.object.modifier_move_to_index(modifier=dm.name, index=0)
+        bpy.ops.object.modifier_apply(modifier=dm.name)
+        tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     # 512 px is plenty for a civilian seen from 13-26 m up, but Meshy's islands touch, so a plain
     # downsize bleeds neighbours over every seam: re-bake from the full source with 8 px gutters
     atlas.rebake(mesh, size=512, gutter_px=8, min_px=3, interp="Linear")
