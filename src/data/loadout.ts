@@ -128,15 +128,22 @@ export interface WeaponDef {
   name: string;
   unlock: number;
   model: string;
+  /** One line of numbers for the loadout card. */
+  stats: string;
+  /** What it's for, in a sentence. */
+  role: string;
   unavailable?: string;
 }
 
+const W = T.weapons;
+const gunStats = (w: { mag: number; reserve: number; noise: number }) => `${w.mag}/${w.reserve} rounds · ${w.noise} m of noise`;
+
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
-  pistol_silenced: { id: 'pistol_silenced', name: 'Pocket pistol (silenced)', unlock: 0, model: 'pistol_silenced' },
-  tranq_pistol: { id: 'tranq_pistol', name: 'Tranq pistol', unlock: 25000, model: 'tranq_pistol', unavailable: 'Not built yet' },
-  smg_compact: { id: 'smg_compact', name: 'Compact SMG', unlock: 40000, model: 'smg_compact', unavailable: 'Not built yet' },
-  shotgun_pump: { id: 'shotgun_pump', name: 'Pump shotgun', unlock: 75000, model: 'shotgun_pump', unavailable: 'Not built yet' },
-  stun_baton: { id: 'stun_baton', name: 'Stun baton', unlock: 15000, model: 'stun_baton', unavailable: 'Not built yet' },
+  pistol_silenced: { id: 'pistol_silenced', name: 'Pocket pistol (silenced)', unlock: 0, model: 'pistol_silenced', stats: `${gunStats(W.pistol_silenced)} · 2 hits drop a guard`, role: 'Quiet backup. Starter.' },
+  tranq_pistol: { id: 'tranq_pistol', name: 'Tranq pistol', unlock: 25000, model: 'tranq_pistol', stats: `${gunStats(W.tranq_pistol)} · ${W.tranq_pistol.sleep} s asleep, no pager`, role: 'Non-lethal: one dart puts a guard to sleep. The pacifist pick.' },
+  smg_compact: { id: 'smg_compact', name: 'Compact SMG', unlock: 40000, model: 'smg_compact', stats: `${gunStats(W.smg_compact)} · full auto`, role: 'Loud-phase crowd control. Everyone hears it.' },
+  shotgun_pump: { id: 'shotgun_pump', name: 'Pump shotgun', unlock: 75000, model: 'shotgun_pump', stats: `${gunStats(W.shotgun_pump)} · ${W.shotgun_pump.pellets} pellets, ${W.shotgun_pump.range} m`, role: 'Short range. Pellets get past riot shields and stagger them.' },
+  stun_baton: { id: 'stun_baton', name: 'Stun baton', unlock: 15000, model: 'stun_baton', stats: 'Melee · silent · any side', role: 'Drops a guard from the front, no sneaking up needed. His pager still rings.' },
 };
 
 export interface ArmorDef {

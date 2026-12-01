@@ -139,6 +139,20 @@ export const T = {
     aimAssistArc: 50, // aiming: degrees (total) around the cursor direction that snap to a target
   },
 
+  // Every gun in the loadout (DESIGN.md "Weapons"). `weapon` above stays the pocket pistol's numbers.
+  // effect: lethal (damage), tranq (the target sleeps, no pager), stun (melee knockdown).
+  weapons: {
+    pistol_silenced: { effect: 'lethal', melee: false, mag: 12, reserve: 24, damage: 50, pellets: 1, fireInterval: 0.22, reloadTime: 1.6, range: 25, spread: 3, noise: 6, shieldPierce: 0 },
+    // non-lethal: the guard sleeps 60 s and gets no pager call; the pacifist pick
+    tranq_pistol: { effect: 'tranq', melee: false, mag: 6, reserve: 12, damage: 0, pellets: 1, fireInterval: 0.7, reloadTime: 2.2, range: 18, spread: 2, noise: 2, shieldPierce: 0, sleep: 60 },
+    // loud-phase crowd control: hold to spray
+    smg_compact: { effect: 'lethal', melee: false, mag: 30, reserve: 90, damage: 22, pellets: 1, fireInterval: 0.085, reloadTime: 2.0, range: 20, spread: 7, noise: 30, shieldPierce: 0 },
+    // 8 pellets in a 16° cone, short range; pellets that hit a shield from the front still do this fraction and stagger him
+    shotgun_pump: { effect: 'lethal', melee: false, mag: 6, reserve: 24, damage: 16, pellets: 8, fireInterval: 0.85, reloadTime: 2.8, range: 12, spread: 16, noise: 30, shieldPierce: 0.5, stagger: 1.2 },
+    // silent melee: drops a guard from any side (pager still rings), knocks a cop down
+    stun_baton: { effect: 'stun', melee: true, mag: 0, reserve: 0, damage: 0, pellets: 1, fireInterval: 0.9, reloadTime: 0, range: 1.6, spread: 0, noise: 0, shieldPierce: 0, arc: 100 },
+  },
+
   health: {
     hp: 100,
     armor: 0, // tailored suit: no armor (vests later)

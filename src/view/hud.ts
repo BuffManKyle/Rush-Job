@@ -280,8 +280,9 @@ export class Hud {
     if (p.masked) {
       const hpPct = (p.hp / T.health.hp) * 100;
       const armor = p.armorMax > 0 ? `<div class="bar armor"><span style="width:${(p.armor / p.armorMax) * 100}%"></span></div>` : '';
-      const ammo = p.reloadTimer > 0 ? 'RELOADING' : `${p.mag} / ${p.reserve}`;
-      this.vitals.innerHTML = `${armor}<div class="bar hp ${hpPct < 35 ? 'low' : ''}"><span style="width:${hpPct}%"></span></div><div class="ammo">${WEAPONS[sim.loadout.weapon].name} · <b>${ammo}</b>${p.mag === 0 && p.reloadTimer <= 0 ? ' · <kbd>R</kbd>' : ''}</div>`;
+      const melee = T.weapons[sim.loadout.weapon].melee;
+      const ammo = melee ? 'melee' : p.reloadTimer > 0 ? 'RELOADING' : `${p.mag} / ${p.reserve}`;
+      this.vitals.innerHTML = `${armor}<div class="bar hp ${hpPct < 35 ? 'low' : ''}"><span style="width:${hpPct}%"></span></div><div class="ammo">${WEAPONS[sim.loadout.weapon].name} · <b>${ammo}</b>${!melee && p.mag === 0 && p.reloadTimer <= 0 ? ' · <kbd>R</kbd>' : ''}</div>`;
     }
     this.hurt.style.opacity = String(Math.min(0.6, this.hitFlash * 2 + (p.masked && p.hp < 35 ? 0.15 : 0)));
     document.body.classList.toggle('aiming', p.aiming && !sim.ended);

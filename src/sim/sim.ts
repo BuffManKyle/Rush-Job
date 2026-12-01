@@ -205,8 +205,8 @@ export class Sim {
       speedMul: T.armor[loadout.armor].speed,
       casingBonus: T.armor[loadout.armor].casingBonus,
       lastHit: -99,
-      mag: T.weapon.mag,
-      reserve: T.weapon.reserve,
+      mag: T.weapons[loadout.weapon].mag, // the loadout's gun (src/sim/combat.ts weaponStats)
+      reserve: T.weapons[loadout.weapon].reserve,
       reloadTimer: 0,
       fireCd: 0,
       aiming: false,
